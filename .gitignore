@@ -1,0 +1,19 @@
+.vendor/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+tmp_pdf_preview/
+
+reports/*.aux
+reports/*.log
+reports/*.out
+reports/*.toc
+reports/*.fls
+reports/*.fdb_latexmk
+reports/*.synctex.gz
+
+Posible papers/
+Consignes_memoire_Advanced_Time_Series (1).pdf

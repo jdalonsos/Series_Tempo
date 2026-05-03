@@ -1,0 +1,56 @@
+Libraries used in the project
+================================
+
+1. Python external libraries
+
+- numpy
+- pandas
+- requests
+- matplotlib
+- scipy
+- statsmodels
+
+
+2. Python standard library modules
+
+- __future__ (annotations)
+- io
+- json
+- re
+- sys
+- warnings
+- zipfile
+- dataclasses
+- pathlib
+
+
+3. LaTeX packages used in the final report
+
+- inputenc
+- fontenc
+- babel
+- lmodern
+- geometry
+- graphicx
+- booktabs
+- float
+- hyperref
+- amsmath
+- array
+- longtable
+
+
+4. Main files where these libraries are used
+
+- Python replication script:
+  D:\M2_MoSEF\TimeSeriesFinal\src\replicate_merhy5.py
+
+- Final LaTeX report:
+  D:\M2_MoSEF\TimeSeriesFinal\reports\memoire_merhy5_final.tex
+
+
+5. Notes
+
+- The Python external libraries are used for data download, cleaning, time-series analysis, plotting, spectral analysis, and Markov-switching models.
+- The LaTeX packages are used to compile the final academic report in PDF format.
+- The project was compiled with pdflatex.

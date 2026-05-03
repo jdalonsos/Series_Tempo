@@ -1,0 +1,17 @@
+{
+  "data_end_date": "2026-02-28",
+  "n_rows": 752,
+  "figures": [
+    "figures\\factor_cumulative_returns.png",
+    "figures\\hp_trend_panels.png",
+    "figures\\spectral_density_grid.png",
+    "figures\\value_hp_lambda_robustness.png",
+    "figures\\value_regime_probabilities.png"
+  ],
+  "tables": [
+    "tables\\period_stats.csv",
+    "tables\\regime_summary.csv",
+    "tables\\sample_summary.csv",
+    "tables\\spectral_peaks.csv"
+  ]
+}
