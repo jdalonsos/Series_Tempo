@@ -1,18 +1,21 @@
-# Advanced Time Series Final Project
+# Projet Final d'Advanced Time Series
 
-Replication and extension of Andrew Ang (2023), *Trends and Cycles of Style Factors in the 20th and 21st Centuries*.
+Ce dépôt rassemble la réplication et l'extension de l'article de Andrew Ang (2023), *Trends and Cycles of Style Factors in the 20th and 21st Centuries*.
 
-This repository contains the full project workflow:
+L'idée du projet est simple : reprendre le papier sur des bases reproductibles, reconstruire les facteurs à partir de la Kenneth French Data Library, puis prolonger l'analyse jusqu'en février 2026.
 
-- paper selection and project analysis in French,
-- Python code to replicate the empirical results,
-- processed outputs, tables, and figures,
-- a final LaTeX report and compiled PDF,
-- documentation to rerun everything on another computer.
+## Ce que contient le dépôt
 
-## Project focus
+- le travail de sélection et d'analyse des papiers en français ;
+- le code Python de réplication ;
+- les données traitées, tableaux et figures ;
+- le mémoire final en LaTeX et en PDF ;
+- la documentation pour relancer le projet sur une autre machine ;
+- un dossier prêt à être importé dans Overleaf.
 
-The project reconstructs five U.S. style factors from the Kenneth French Data Library:
+## Objet du projet
+
+Le projet reconstruit cinq facteurs de style américains :
 
 - `size`
 - `value`
@@ -20,50 +23,49 @@ The project reconstructs five U.S. style factors from the Kenneth French Data Li
 - `momentum`
 - `low_volatility`
 
-The empirical analysis covers the common sample from **July 1963 to February 2026** and includes:
+L'analyse empirique porte sur l'échantillon commun **juillet 1963 - février 2026** et comprend :
 
-- descriptive statistics by sub-period,
-- cumulative return paths,
-- HP trend-cycle decomposition,
-- spectral analysis using Welch estimators,
-- two-state Markov-switching models,
-- an extension of the original paper through February 2026.
+- des statistiques descriptives par sous-période ;
+- des trajectoires de performance cumulée ;
+- une décomposition tendance-cycle avec filtre HP ;
+- une analyse spectrale de type Welch ;
+- des modèles de Markov-switching à deux régimes ;
+- une extension du papier original jusqu'en février 2026.
 
-## Repository structure
+## Structure du dépôt
 
 - `src/`
-  Python replication code
+  code Python principal
 - `data/raw/`
-  downloaded Kenneth French zip files
+  fichiers source téléchargés depuis la Kenneth French Data Library
 - `data/processed/`
-  processed factor data and regime probabilities
+  données traitées utilisées dans l'analyse
 - `figures/`
-  generated charts
+  figures générées par le script
 - `tables/`
-  generated summary tables
+  tableaux de résultats
 - `reports/`
-  markdown drafts, final LaTeX report, and compiled PDF
+  brouillons, résumé empirique, source LaTeX et PDF final
+- `overleaf/`
+  version prête à être téléversée dans Overleaf
 - `analyse_memoire_advanced_time_series_fr.md`
-  full paper screening and project recommendation in French
+  analyse des papiers possibles et justification du choix final
 - `memoire_merhy5_plan_detaille_fr.md`
-  detailed plan of the selected project
+  plan détaillé du mémoire
 - `REPLICATE_ON_ANOTHER_COMPUTER.md`
-  full setup and rerun guide
-- `setup_replicate.ps1`
-  one-command Windows replication helper
-- `publish_to_github.ps1`
-  helper script to push the prepared repository to GitHub once a remote repo exists
+  guide complet pour relancer le projet ailleurs
 
-## Main files
+## Fichiers principaux
 
-- Replication script: [src/replicate_merhy5.py](src/replicate_merhy5.py)
-- Final report source: [reports/memoire_merhy5_final.tex](reports/memoire_merhy5_final.tex)
-- Final report PDF: [reports/memoire_merhy5_final.pdf](reports/memoire_merhy5_final.pdf)
-- Replication summary: [reports/replication_summary.md](reports/replication_summary.md)
+- Script de réplication : [src/replicate_merhy5.py](src/replicate_merhy5.py)
+- Mémoire final en LaTeX : [reports/memoire_merhy5_final.tex](reports/memoire_merhy5_final.tex)
+- Mémoire final en PDF : [reports/memoire_merhy5_final.pdf](reports/memoire_merhy5_final.pdf)
+- Résumé de réplication : [reports/replication_summary.md](reports/replication_summary.md)
+- Dossier Overleaf : [overleaf](overleaf)
 
-## Python requirements
+## Dépendances Python
 
-The project was run with Python **3.12.13** and these main libraries:
+Le projet a été exécuté avec Python **3.12.13** et les bibliothèques suivantes :
 
 - `numpy==2.4.4`
 - `pandas==3.0.2`
@@ -72,25 +74,37 @@ The project was run with Python **3.12.13** and these main libraries:
 - `scipy==1.17.1`
 - `statsmodels==0.14.6`
 
-See [requirements.txt](requirements.txt).
+Le détail est dans [requirements.txt](requirements.txt).
 
-## Quick start
+## Démarrage rapide
 
-1. Create a Python environment.
-2. Install dependencies from `requirements.txt`.
-3. Run the replication script:
+1. Cloner le dépôt :
+
+```bash
+git clone https://github.com/jdalonsos/Series_Tempo.git
+cd Series_Tempo
+```
+
+2. Créer un environnement Python.
+3. Installer les dépendances :
+
+```bash
+pip install -r requirements.txt
+```
+
+4. Lancer la réplication :
 
 ```powershell
 python .\src\replicate_merhy5.py
 ```
 
-Or use the helper script on Windows:
+Sous Windows, on peut aussi utiliser le script helper :
 
 ```powershell
 .\setup_replicate.ps1 -CompileLatex
 ```
 
-4. Compile the LaTeX report if needed:
+5. Si besoin, compiler le mémoire LaTeX :
 
 ```powershell
 cd .\reports
@@ -98,10 +112,12 @@ pdflatex -interaction=nonstopmode -halt-on-error memoire_merhy5_final.tex
 pdflatex -interaction=nonstopmode -halt-on-error memoire_merhy5_final.tex
 ```
 
-## Reproducibility note
+## Reproductibilité
 
-The raw factor files come from the official Kenneth French Data Library. Small numerical differences with the original paper may appear because the U.S. database construction changed after the December 2024 release, with CRSP moving from the FIZ format to the CIZ format starting in January 2025.
+Les fichiers bruts proviennent de la Kenneth French Data Library. De petits écarts numériques par rapport au papier original restent possibles, en particulier parce que la construction de la base américaine a changé après la mise à jour de décembre 2024, avec le passage du format CRSP `FIZ` au format `CIZ` à partir de janvier 2025.
 
-## Public repository note
+Ces écarts ne remettent pas en cause les conclusions qualitatives principales du projet.
 
-Third-party PDFs from the course folder and the candidate paper folder are intentionally not included in the public GitHub version of the repository. The repository keeps the reproducible research output while avoiding redistribution of copyrighted source documents.
+## Remarque sur la version publique
+
+Les PDF du dossier de consignes et du dossier de papiers candidats ne sont pas inclus dans la version publique GitHub. Le dépôt conserve tout ce qui est nécessaire pour reproduire le travail, sans republier des documents tiers qui peuvent être protégés.

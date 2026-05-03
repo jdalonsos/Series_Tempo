@@ -1,7 +1,7 @@
-Libraries used in the project
-================================
+Bibliothèques utilisées dans le projet
+======================================
 
-1. Python external libraries
+1. Bibliothèques Python externes
 
 - numpy
 - pandas
@@ -11,7 +11,7 @@ Libraries used in the project
 - statsmodels
 
 
-2. Python standard library modules
+2. Modules de la bibliothèque standard Python
 
 - __future__ (annotations)
 - io
@@ -24,7 +24,7 @@ Libraries used in the project
 - pathlib
 
 
-3. LaTeX packages used in the final report
+3. Packages LaTeX utilisés dans le mémoire final
 
 - inputenc
 - fontenc
@@ -40,17 +40,17 @@ Libraries used in the project
 - longtable
 
 
-4. Main files where these libraries are used
+4. Fichiers principaux où ces bibliothèques sont utilisées
 
-- Python replication script:
-  D:\M2_MoSEF\TimeSeriesFinal\src\replicate_merhy5.py
+- Script Python principal :
+  `src/replicate_merhy5.py`
 
-- Final LaTeX report:
-  D:\M2_MoSEF\TimeSeriesFinal\reports\memoire_merhy5_final.tex
+- Mémoire LaTeX final :
+  `reports/memoire_merhy5_final.tex`
 
 
-5. Notes
+5. Remarques
 
-- The Python external libraries are used for data download, cleaning, time-series analysis, plotting, spectral analysis, and Markov-switching models.
-- The LaTeX packages are used to compile the final academic report in PDF format.
-- The project was compiled with pdflatex.
+- Les bibliothèques Python servent au téléchargement des données, au nettoyage, à l'analyse en séries temporelles, aux graphiques, à l'analyse spectrale et aux modèles de Markov-switching.
+- Les packages LaTeX servent à compiler la version finale du mémoire en PDF.
+- Le document a été compilé avec `pdflatex`.

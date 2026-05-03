@@ -15,5 +15,13 @@ reports/*.fls
 reports/*.fdb_latexmk
 reports/*.synctex.gz
 
+overleaf/*.aux
+overleaf/*.log
+overleaf/*.out
+overleaf/*.toc
+overleaf/*.fls
+overleaf/*.fdb_latexmk
+overleaf/*.synctex.gz
+
 Posible papers/
 Consignes_memoire_Advanced_Time_Series (1).pdf

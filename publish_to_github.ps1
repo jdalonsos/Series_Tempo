@@ -5,7 +5,7 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "Configuring Git remote..." -ForegroundColor Cyan
+Write-Host "Configuration du remote Git..." -ForegroundColor Cyan
 
 $originExists = git remote | Select-String -Pattern "^origin$" -Quiet
 if ($originExists) {
@@ -14,7 +14,7 @@ if ($originExists) {
     git remote add origin $RepositoryUrl
 }
 
-Write-Host "Pushing branch main to origin..." -ForegroundColor Cyan
+Write-Host "Envoi de la branche main vers origin..." -ForegroundColor Cyan
 git push -u origin main
 
-Write-Host "Push completed." -ForegroundColor Green
+Write-Host "Push terminé." -ForegroundColor Green

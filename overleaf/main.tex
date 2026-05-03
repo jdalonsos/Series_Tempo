@@ -1,0 +1,363 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[main=french,provide=*]{babel}
+\usepackage{lmodern}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage{longtable}
+
+\geometry{margin=2.2cm}
+\graphicspath{{figures/}}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  urlcolor=blue,
+  citecolor=black
+}
+
+\title{\textbf{Tendances, cycles et régimes des facteurs de style}\\
+\large Reproduction et extension de Ang (2023)}
+\author{Mémoire d'Advanced Time Series}
+\date{Mai 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Ce mémoire reprend l'article de Andrew Ang, \textit{Trends and Cycles of Style Factors in the 20th and 21st Centuries} (2023), avec une idée simple : vérifier si les grands constats du papier tiennent encore quand on met les données à jour et qu'on les relit avec des outils de séries temporelles. À partir de la Kenneth French Data Library, nous reconstruisons cinq facteurs de style américains --- \textit{size}, \textit{value}, \textit{quality}, \textit{momentum} et \textit{low volatility} --- sur la période commune juillet 1963--février 2026. L'analyse combine statistiques descriptives, trajectoires cumulées, filtre de Hodrick-Prescott, analyse spectrale de type Welch et modèles de Markov à deux régimes. Les résultats vont dans le sens du papier : la \textit{value} et le \textit{momentum} sont nettement moins porteurs après 2001, tandis que la \textit{quality} résiste mieux. En revanche, l'actualisation jusqu'en février 2026 apporte une nuance importante : depuis septembre 2022, la \textit{value} et le \textit{momentum} se redressent partiellement, alors que la \textit{quality}, la \textit{size} et surtout la \textit{low volatility} perdent du terrain. Enfin, le mémoire ouvre plusieurs pistes d'extension crédibles pour un projet final : comparaison internationale, régimes conditionnés par l'environnement macro-financier, analyse fréquentielle glissante et mesure de la \textit{breadth} factorielle.
+\end{abstract}
+
+\section{Introduction}
+
+Les facteurs de style occupent une place durable dans la finance empirique et dans la gestion d'actifs. On les présente souvent comme des sources de prime relativement stables sur longue période. Pourtant, dès qu'on regarde les données de plus près, cette image se fissure : les facteurs traversent des séquences très différentes, avec des années fastes, des phases de stagnation et parfois de longues périodes de déception. La crise de 2008, la décennie de taux bas, le choc sanitaire puis le retour de l'inflation ont rendu cette instabilité encore plus visible.
+
+L'intérêt du papier de Andrew Ang (2023) est justement de ne pas s'en tenir à une moyenne historique. Son point de départ est assez convaincant : un facteur peut sembler affaibli en moyenne, alors qu'en réalité il traverse un creux cyclique ; à l'inverse, une mauvaise période peut signaler quelque chose de plus profond dans sa tendance de long terme. Autrement dit, pour comprendre un facteur, il faut distinguer ce qui relève de la tendance, du cycle et des changements de régime.
+
+Dans cette perspective, ce mémoire poursuit un objectif clair : reprendre le papier sur des bases reproductibles, puis regarder ce que raconte l'extension récente des données. La réplication est menée à partir des séries publiques de la Kenneth French Data Library. L'extension prolonge l'échantillon jusqu'en \textbf{février 2026}, ce qui permet de réexaminer les conclusions de Ang après le choc inflationniste, la remontée des taux et la rotation factorielle observée après 2022.
+
+Dans l'ensemble, les résultats confirment bien le diagnostic du papier. La \textit{value} et le \textit{momentum} sont beaucoup plus rémunérateurs avant 2001 qu'après 2001, tandis que la \textit{quality} tient mieux dans la période récente. Mais l'actualisation change un peu le tableau : entre septembre 2022 et février 2026, la \textit{value} et le \textit{momentum} retrouvent des couleurs, alors que la \textit{quality}, la \textit{size} et surtout la \textit{low volatility} se tassent nettement.
+
+Le reste du mémoire suit une structure simple. La section suivante revient sur le papier de Ang et sur son intérêt pour un cours d'Advanced Time Series. La section \ref{sec:data} présente les données, la section \ref{sec:method} la méthode, la section \ref{sec:results} les résultats de reproduction, puis la section \ref{sec:extension} discute l'extension, les tests de robustesse et plusieurs prolongements possibles.
+
+\section{Le papier de Ang (2023) et sa contribution}
+
+Le papier de Ang (2023) étudie cinq facteurs de style : \textit{size}, \textit{value}, \textit{quality}, \textit{momentum} et \textit{low volatility}. Son apport principal est de montrer qu'il est difficile de parler de ces facteurs comme s'ils avaient un comportement stable dans le temps. Derrière une moyenne de long terme se mêlent en réalité plusieurs dimensions :
+
+\begin{itemize}
+    \item une composante de \textbf{tendance de long terme} ;
+    \item une composante de \textbf{cycle} autour de cette tendance ;
+    \item une structure de \textbf{régimes}, dans laquelle le facteur alterne entre états de rendement et de volatilité distincts.
+\end{itemize}
+
+Ce qui rend l'article intéressant pour un mémoire, ce n'est pas seulement son sujet, mais aussi sa manière de l'aborder. Ang montre d'abord que les propriétés des facteurs changent sensiblement entre la période \textbf{pré-2001} et la période \textbf{post-2001}. Il combine ensuite plusieurs outils de séries temporelles --- filtre de Hodrick-Prescott, analyse spectrale et modèles de Markov-switching --- pour donner un contenu empirique à cette idée. L'article se situe ainsi au croisement de la littérature sur les primes factorielles, des travaux sur les ruptures structurelles et de l'analyse des régimes financiers.
+
+Pour un projet d'Advanced Time Series, le choix du papier est donc assez naturel : la question économique est claire, les méthodes sont variées sans être hors de portée, et les données sont publiques.
+
+\section{Données et construction des facteurs}
+\label{sec:data}
+
+\subsection{Sources}
+
+Toutes les séries utilisées proviennent de la \textbf{Kenneth French Data Library}\footnote{\url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}}. Les fichiers employés dans la réplication sont :
+
+\begin{itemize}
+    \item \texttt{Portfolios\_Formed\_on\_ME\_CSV.zip} pour la \textit{size} ;
+    \item \texttt{Portfolios\_Formed\_on\_BE-ME\_CSV.zip} pour la \textit{value} ;
+    \item \texttt{Portfolios\_Formed\_on\_OP\_CSV.zip} pour la \textit{quality} ;
+    \item \texttt{10\_Portfolios\_Prior\_12\_2\_CSV.zip} pour le \textit{momentum} ;
+    \item \texttt{Portfolios\_Formed\_on\_RESVAR\_CSV.zip} pour la \textit{low volatility} ;
+    \item \texttt{F-F\_Research\_Data\_Factors\_CSV.zip} pour le facteur de marché en excès et le taux sans risque.
+\end{itemize}
+
+Un point doit être signalé. La page principale de la Data Library précise que la construction des séries américaines a changé après la publication de décembre 2024 : à partir de janvier 2025, les rendements sont calculés avec le format CRSP \textbf{CIZ}, alors que les versions antérieures reposaient sur le format \textbf{FIZ}. Cette modification peut expliquer de petits écarts avec les chiffres du papier original, sans invalider les résultats qualitatifs.
+
+\subsection{Construction des facteurs}
+
+Nous reconstruisons les facteurs à partir des portefeuilles de déciles lorsque cela est possible, afin de rester proches de la logique de Ang (2023). Les rendements mensuels sont exprimés en décimal. Les facteurs sont définis comme suit :
+
+\begin{itemize}
+    \item \textbf{Size} : moyenne des deux plus petits déciles moins moyenne des deux plus grands déciles ;
+    \item \textbf{Value} : moyenne des deux plus hauts déciles de \textit{book-to-market} moins moyenne des deux plus bas ;
+    \item \textbf{Quality} : moyenne des deux plus hauts déciles d'\textit{operating profitability} moins moyenne des deux plus bas ;
+    \item \textbf{Momentum} : moyenne des deux portefeuilles gagnants moins moyenne des deux portefeuilles perdants ;
+    \item \textbf{Low volatility} : moyenne des deux plus faibles déciles de variance résiduelle moins moyenne des deux plus forts.
+\end{itemize}
+
+\subsection{Échantillon}
+
+Le papier original s'appuie sur la période juillet 1963--août 2022. La date de début commune est dictée par la disponibilité des séries \textit{quality} et \textit{low volatility}. Afin de rester comparable au papier, notre échantillon commun commence donc en \textbf{juillet 1963}. Grâce à la mise à jour de la base Kenneth French, l'extension prolonge l'échantillon jusqu'au \textbf{28 février 2026}. Nous distinguons ensuite trois fenêtres :
+
+\begin{itemize}
+    \item \textbf{pré-2001} : juillet 1963 -- décembre 2000 ;
+    \item \textbf{post-2001} : janvier 2001 -- février 2026 ;
+    \item \textbf{extension récente} : septembre 2022 -- février 2026.
+\end{itemize}
+
+\section{Méthodologie}
+\label{sec:method}
+
+La méthodologie reprend l'esprit du papier original, mais avec des choix volontairement sobres. L'idée n'est pas d'empiler les techniques, mais de retenir celles qui permettent de répondre proprement à la question posée.
+
+\subsection{Analyse descriptive}
+
+Nous commençons par calculer, pour chaque facteur et pour chaque sous-période, la moyenne annualisée, la volatilité annualisée et le ratio de Sharpe. C'est une étape simple, mais utile : elle permet de voir immédiatement si les performances et les risques changent vraiment d'un sous-échantillon à l'autre.
+
+\subsection{Dynamiques cumulées}
+
+Nous reconstruisons ensuite la richesse cumulée associée à un investissement unitaire dans chaque facteur long-short. Cette lecture visuelle aide à repérer les longues phases de progression, les périodes de stagnation et les épisodes de drawdown. Elle permet aussi de juger si la coupure autour de 2001 a un sens économique, et pas seulement statistique.
+
+\subsection{Filtrage de tendance}
+
+Pour isoler la composante lente de long terme, nous appliquons le \textbf{filtre de Hodrick-Prescott} à la somme cumulée des log-rendements mensuels. Le paramètre de lissage retenu est celui classiquement utilisé pour des données mensuelles, soit $\lambda = 129600$. On obtient ainsi, pour chaque facteur, une tendance lisse et un cycle résiduel.
+
+\subsection{Analyse spectrale}
+
+Nous utilisons ensuite un estimateur de type \textbf{Welch} pour la densité spectrale des rendements mensuels. Les pics spectraux donnent une idée des périodicités dominantes. L'objectif n'est pas de retrouver exactement chaque chiffre du papier original, qui dépend de choix techniques précis, mais plutôt de vérifier qu'il existe bien des composantes de basse fréquence et que leur importance varie selon les facteurs.
+
+\subsection{Régimes}
+
+Enfin, nous estimons pour chaque facteur un modèle \textbf{Markov-switching à deux régimes} avec moyenne constante par régime et variance spécifique. Cette spécification reste simple, mais elle suffit pour faire apparaître des phases de performance plus ou moins favorables et des niveaux de risque différents. Elle reprend donc l'intuition du papier sans chercher à compliquer inutilement l'exercice.
+
+\section{Résultats de reproduction}
+\label{sec:results}
+
+\subsection{Statistiques descriptives}
+
+Les statistiques descriptives donnent déjà une lecture assez nette des changements de régime entre grandes périodes. Le Tableau \ref{tab:means} résume les rendements annualisés.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lccc}
+\toprule
+Facteur & Pré-2001 & Post-2001 & Sept. 2022--Fév. 2026 \\
+\midrule
+Size & 1,73 & 1,52 & -6,72 \\
+Value & 5,04 & 1,52 & 2,65 \\
+Quality & 2,28 & 4,21 & -0,34 \\
+Momentum & 13,74 & 1,72 & 3,21 \\
+Low volatility & 4,26 & 1,52 & -9,77 \\
+\bottomrule
+\end{tabular}
+\caption{Rendements annualisés (\%) des facteurs de style par sous-période.}
+\label{tab:means}
+\end{table}
+
+Le message du tableau est clair. La \textit{value} est bien plus rémunératrice avant 2001 qu'après 2001. Le \textit{momentum} suit la même logique, avec un recul encore plus marqué. À l'inverse, la \textit{quality} ressort mieux dans la période post-2001, ce qui colle assez bien au diagnostic de Ang (2023). La \textit{size} semble plus stable en moyenne, tandis que la \textit{low volatility} reste positive sur longue période mais se dégrade franchement dans la fenêtre récente.
+
+\subsection{Dynamiques cumulées}
+
+La Figure \ref{fig:cum} met en évidence l'hétérogénéité des trajectoires factorielles.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{factor_cumulative_returns.png}
+\caption{Richesse cumulée des cinq facteurs de style, juillet 1963--février 2026.}
+\label{fig:cum}
+\end{figure}
+
+Le \textit{momentum} domine sur longue période, mais au prix de plusieurs épisodes de drawdown parfois violents. La \textit{value} avance de façon assez régulière jusqu'au milieu des années 2000, avant de perdre en élan. La \textit{quality} devient plus convaincante après 2001. La \textit{size}, elle, reste relativement plate, tandis que la \textit{low volatility} suit une trajectoire plus heurtée.
+
+\subsection{Tendance et cycle}
+
+La Figure \ref{fig:hp} reproduit la décomposition par filtre HP pour trois facteurs particulièrement informatifs : \textit{value}, \textit{momentum} et \textit{quality}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{hp_trend_panels.png}
+\caption{Décomposition tendance-cycle (filtre HP, $\lambda = 129600$).}
+\label{fig:hp}
+\end{figure}
+
+Pour la \textit{value}, la tendance monte de façon assez nette jusqu'au milieu des années 2000, puis s'infléchit. C'est un résultat important, car il suggère que la faiblesse récente du facteur ne relève pas seulement d'un accident cyclique. Le \textit{momentum} présente lui aussi une forte dynamique jusqu'au début des années 2000, avant une phase plus plate. À l'inverse, la \textit{quality} se redresse plutôt à partir des années 2000.
+
+\subsection{Analyse spectrale}
+
+Les pics spectraux les plus marquants sur l'échantillon complet sont les suivants :
+
+\begin{itemize}
+    \item \textit{value} : périodicités autour de 0,5 an, 1 an et 5 ans ;
+    \item \textit{momentum} : pics autour de 0,25 an et 2,5 ans ;
+    \item \textit{quality} : composante importante autour de 5 ans ;
+    \item \textit{low volatility} : composante notable autour de 3,3 ans.
+\end{itemize}
+
+Il ne faut pas lire ces chiffres comme des périodicités exactes et immuables, car ils dépendent des paramètres retenus pour la procédure de Welch. En revanche, ils confortent bien l'idée générale du papier : plusieurs facteurs comportent une composante lente de basse fréquence.
+
+\subsection{Régimes}
+
+Le Tableau \ref{tab:regimes} résume les résultats des modèles de Markov-switching à deux régimes.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabular}{lcccc}
+\toprule
+Facteur & Moyenne basse & Moyenne haute & $p_{LL}$ & $p_{HH}$ \\
+\midrule
+Size & -0,26 & 2,76 & 0,961 & 0,742 \\
+Value & 0,14 & 0,90 & 0,982 & 0,932 \\
+Quality & 0,23 & 0,32 & 0,989 & 0,970 \\
+Momentum & -0,12 & 1,11 & 0,873 & 0,946 \\
+Low volatility & 0,01 & 0,35 & 0,898 & 0,966 \\
+\bottomrule
+\end{tabular}
+\caption{Moyennes mensuelles (\%) et persistance des régimes dans les modèles à deux états.}
+\label{tab:regimes}
+\end{table}
+
+Les résultats confirment que les facteurs ne fluctuent pas au hasard d'un mois sur l'autre, mais passent par des états relativement persistants. La distinction est particulièrement nette pour le \textit{momentum} et la \textit{size}. Pour la \textit{value}, l'interprétation doit être un peu plus prudente : les deux régimes gardent une moyenne positive, ce qui suggère surtout une différence d'intensité et de variabilité plutôt qu'une opposition simple entre ``bon'' et ``mauvais'' état.
+
+\section{Extension, nouvelle spécification et robustesse}
+\label{sec:extension}
+
+\subsection{Extension effectivement mise en œuvre : actualisation jusqu'en 2026}
+
+L'extension la plus naturelle consiste à mettre les données à jour jusqu'en \textbf{février 2026}. C'est un ajout important, parce que le papier original s'arrêtait au moment où commençait justement une nouvelle séquence de marché : inflation plus forte, remontée rapide des taux et rotations marquées entre styles.
+
+Les résultats sur la période \textbf{septembre 2022--février 2026} montrent que :
+
+\begin{itemize}
+    \item la \textit{value} se redresse partiellement (2,65 \% annualisé) ;
+    \item le \textit{momentum} redevient positif (3,21 \%) ;
+    \item la \textit{quality} devient légèrement négative (-0,34 \%) ;
+    \item la \textit{size} se détériore franchement (-6,72 \%) ;
+    \item la \textit{low volatility} est très faible (-9,77 \%).
+\end{itemize}
+
+Cette mise à jour nuance le message du papier sans le renverser. Oui, la \textit{value} et le \textit{momentum} se sont affaiblis après 2001. Mais les données récentes montrent aussi qu'il serait excessif de les considérer comme durablement épuisés. À l'inverse, la \textit{quality}, qui avait plutôt bien tenu dans la longue période post-2001, n'est pas à l'abri d'un retournement.
+
+\subsection{Test de robustesse : changement du lissage HP}
+
+Nous avons comparé la tendance du facteur \textit{value} obtenue avec $\lambda = 129600$ à une version moins lisse avec $\lambda = 14400$. La Figure \ref{fig:hprob} montre que le diagnostic général ne change pas : quelle que soit la valeur retenue, la \textit{value} progresse jusque dans les années 2000, puis perd de la force ensuite.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{value_hp_lambda_robustness.png}
+\caption{Robustesse de la tendance de la \textit{value} au paramètre de lissage HP.}
+\label{fig:hprob}
+\end{figure}
+
+\subsection{Idées d'extension innovantes et données complémentaires}
+
+La partie extension peut aller plus loin sans devenir irréaliste. Les pistes ci-dessous me paraissent à la fois crédibles, intéressantes et défendables dans un projet final.
+
+\subsubsection*{1. Extension internationale : rupture globale ou spécificité américaine ?}
+
+Une première piste solide consiste à répliquer l'analyse sur les séries \textit{Developed ex-US}, Europe ou Japon disponibles dans la Kenneth French Data Library. L'enjeu est simple : savoir si la rupture observée autour de 2001 est surtout américaine, ou si elle reflète une transformation plus générale des styles d'investissement.
+
+\textbf{Données conseillées :} séries internationales de la Kenneth French Data Library, en particulier les portefeuilles formés sur \textit{book-to-market}, \textit{momentum} et, lorsque disponibles, \textit{operating profitability}.
+
+\textbf{Apport attendu :} distinguer un changement structurel global d'un phénomène plus spécifiquement lié au marché américain.
+
+\subsubsection*{2. Nouvelle spécification : régimes conditionnés par des variables macro-financières}
+
+Une deuxième extension, plus ambitieuse sur le plan économétrique, consiste à remplacer le Markov-switching simple par une spécification où la probabilité de transition dépend de variables macro-financières observables. L'idée est de ne plus seulement constater l'existence de régimes, mais d'essayer de comprendre dans quels environnements ils deviennent plus probables.
+
+\textbf{Variables candidates et sources vérifiées :}
+
+\begin{itemize}
+    \item pente des taux : \texttt{DGS10} et \texttt{DTB3} sur FRED\footnote{\url{https://fred.stlouisfed.org/series/DGS10}} \footnote{\url{https://fred.stlouisfed.org/series/DTB3}} ;
+    \item récessions américaines : \texttt{USREC} sur FRED\footnote{\url{https://fred.stlouisfed.org/series/USREC}} ;
+    \item volatilité implicite : \texttt{VIXCLS} sur FRED\footnote{\url{https://fred.stlouisfed.org/series/VIXCLS}} ;
+    \item spread de crédit : \texttt{BAA10YM} sur FRED\footnote{\url{https://fred.stlouisfed.org/series/BAA10YM}} ;
+    \item prime de terme : base de la Federal Reserve Bank of New York\footnote{\url{https://www.newyorkfed.org/research/data_indicators/term-premia-tabs}} ;
+    \item conditions financières : Chicago Fed NFCI\footnote{\url{https://www.chicagofed.org/research/data/nfci/current-data}}.
+\end{itemize}
+
+\textbf{Apport attendu :} relier les régimes factoriels à des conditions monétaires et financières concrètes, par exemple un redressement de la \textit{value} lorsque la prime de terme redevient positive ou une fragilité accrue du \textit{momentum} quand le VIX se tend.
+
+\subsubsection*{3. Prolongement méthodologique : analyse fréquentielle glissante}
+
+Le papier original, comme notre reproduction, estime la structure fréquentielle sur de longues fenêtres relativement fixes. Une extension plus originale serait de calculer une \textbf{analyse spectrale glissante} ou une décomposition par \textbf{ondelettes}, afin de voir si les cycles dominants des facteurs changent eux-mêmes au fil du temps.
+
+\textbf{Apport attendu :} passer d'une idée assez statique --- ``les facteurs ont des cycles'' --- à une lecture plus vivante où ces cycles se déplacent avec l'environnement macro-financier.
+
+\subsubsection*{4. Données différentes : \textit{breadth} et concentration factorielle}
+
+Une autre idée intéressante consiste à exploiter davantage les déciles déjà disponibles pour mesurer la \textbf{breadth} d'un facteur. Au lieu de ne regarder que le spread entre les extrêmes, on peut aussi mesurer :
+
+\begin{itemize}
+    \item la proportion de déciles positifs chaque mois ;
+    \item la dispersion des rendements entre déciles ;
+    \item la concentration du facteur sur quelques segments de la distribution.
+\end{itemize}
+
+Cette approche permettrait par exemple de distinguer une vraie faiblesse généralisée de la \textit{value} d'une situation où le facteur ne survit que grâce à quelques segments de la distribution.
+
+\subsubsection*{Extension recommandée si une seule doit être ajoutée}
+
+Si une seule extension supplémentaire devait être retenue au-delà de l'actualisation jusqu'en 2026, la plus convaincante serait probablement la suivante :
+
+\begin{quote}
+\textbf{Estimer des régimes factoriels conditionnés par la pente des taux, le VIX, le spread de crédit et la prime de terme.}
+\end{quote}
+
+Cette extension est originale, cohérente avec le thème du papier, fondée sur des données publiques et directement défendable à l'oral.
+
+\section{Conclusion}
+
+Ce mémoire reprenait le papier de Ang (2023) avec une ambition volontairement simple : voir si ses résultats tiennent, et ce qu'ils deviennent une fois les données prolongées jusqu'en 2026. À partir des séries officielles de la Kenneth French Data Library, nous avons reconstruit cinq facteurs de style et mobilisé plusieurs outils complémentaires : statistiques descriptives, trajectoires cumulées, filtre HP, analyse spectrale et modèles à deux régimes.
+
+Le résultat d'ensemble est cohérent. La \textit{value} et le \textit{momentum} apparaissent clairement moins rémunérateurs après 2001 qu'avant 2001, tandis que la \textit{quality} ressort mieux dans la période récente. Les décompositions de tendance suggèrent que ces évolutions ne relèvent pas seulement du bruit de court terme. En même temps, l'actualisation jusqu'en février 2026 évite une lecture trop figée : depuis 2022, la \textit{value} et le \textit{momentum} se redressent partiellement, alors que la \textit{quality}, la \textit{size} et la \textit{low volatility} se fragilisent.
+
+La principale limite du travail vient du fait que certains choix techniques du papier original ne sont pas entièrement détaillés, et que la modélisation des régimes retenue ici reste volontairement simple. Cela n'empêche pas le résultat principal de tenir : lire les facteurs à travers la tendance, le cycle et les régimes apporte une compréhension bien plus riche qu'une simple comparaison de moyennes historiques. C'est précisément ce qui fait l'intérêt de ce sujet pour un mémoire final.
+
+\begin{thebibliography}{9}
+
+\bibitem{ang2023}
+Ang, A. (2023).
+\newblock \textit{Trends and Cycles of Style Factors in the 20th and 21st Centuries}.
+\newblock The Journal of Portfolio Management, Quantitative Special Issue.
+
+\bibitem{ffdata}
+Fama, E. F., \& French, K. R.
+\newblock Kenneth French Data Library.
+\newblock \url{https://mba.tuck.dartmouth.edu/pages/faculty/ken.french/data_library.html}
+
+\bibitem{vix}
+Chicago Board Options Exchange.
+\newblock CBOE Volatility Index: VIX [VIXCLS], via FRED.
+\newblock \url{https://fred.stlouisfed.org/series/VIXCLS}
+
+\bibitem{dgs10}
+Board of Governors of the Federal Reserve System (US).
+\newblock Market Yield on U.S. Treasury Securities at 10-Year Constant Maturity [DGS10], via FRED.
+\newblock \url{https://fred.stlouisfed.org/series/DGS10}
+
+\bibitem{dtb3}
+Board of Governors of the Federal Reserve System (US).
+\newblock 3-Month Treasury Bill Secondary Market Rate [DTB3], via FRED.
+\newblock \url{https://fred.stlouisfed.org/series/DTB3}
+
+\bibitem{usrec}
+Federal Reserve Bank of St. Louis.
+\newblock NBER based Recession Indicators for the United States [USREC].
+\newblock \url{https://fred.stlouisfed.org/series/USREC}
+
+\bibitem{baa10ym}
+Federal Reserve Bank of St. Louis.
+\newblock Moody's Seasoned Baa Corporate Bond Yield Relative to Yield on 10-Year Treasury Constant Maturity [BAA10YM].
+\newblock \url{https://fred.stlouisfed.org/series/BAA10YM}
+
+\bibitem{termpremium}
+Federal Reserve Bank of New York.
+\newblock Treasury Term Premia.
+\newblock \url{https://www.newyorkfed.org/research/data_indicators/term-premia-tabs}
+
+\bibitem{nfci}
+Federal Reserve Bank of Chicago.
+\newblock National Financial Conditions Index.
+\newblock \url{https://www.chicagofed.org/research/data/nfci/current-data}
+
+\end{thebibliography}
+
+\end{document}
