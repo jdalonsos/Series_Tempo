@@ -50,6 +50,12 @@ pip install -r requirements.txt
 python .\src\replicate_merhy5.py
 ```
 
+You can also run the helper script:
+
+```powershell
+.\setup_replicate.ps1 -CompileLatex
+```
+
 ### macOS / Linux
 
 ```bash

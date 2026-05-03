@@ -49,6 +49,10 @@ The empirical analysis covers the common sample from **July 1963 to February 202
   detailed plan of the selected project
 - `REPLICATE_ON_ANOTHER_COMPUTER.md`
   full setup and rerun guide
+- `setup_replicate.ps1`
+  one-command Windows replication helper
+- `publish_to_github.ps1`
+  helper script to push the prepared repository to GitHub once a remote repo exists
 
 ## Main files
 
@@ -78,6 +82,12 @@ See [requirements.txt](requirements.txt).
 
 ```powershell
 python .\src\replicate_merhy5.py
+```
+
+Or use the helper script on Windows:
+
+```powershell
+.\setup_replicate.ps1 -CompileLatex
 ```
 
 4. Compile the LaTeX report if needed:
